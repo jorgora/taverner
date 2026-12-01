@@ -19,31 +19,30 @@ static const int STR_AUTO_LENGTH = -1;
 // Relation data to insert into sqlite table
 static const ColourKeywordRelation colour_keyword_relation_data[] = {
 
-    // Neutral colours
     {"colourless", "none"},
 
-    //black
     {"black", "dark"},
     {"black", "greyscale"},
     {"black", "shadowy"},
     {"black", "black"},
 
-    //white
     {"white", "light"},
     {"white", "greyscale"},
     {"white", "white"},
 
-    // grey
     {"light grey", "light"},
     {"light grey", "greyscale"},
+    {"light grey", "soft"},
+    {"light grey", "muted"},
 
     {"grey", "greyscale"},
+    {"grey", "muted"},
 
     {"dark grey", "dark"},
     {"dark grey", "greyscale"},
     {"dark grey", "shadowy"},
+    {"dark grey", "muted"},
 
-    // black
     {"onyx", "dark"},
     {"onyx", "greyscale"},
     {"onyx", "shadowy"},
@@ -54,7 +53,6 @@ static const ColourKeywordRelation colour_keyword_relation_data[] = {
     {"jet", "shadowy"},
     {"jet", "black"},
 
-    // blue
     {"oxford blue", "dark"},
     {"oxford blue", "cool"},
     {"oxford blue", "blue"},
@@ -66,6 +64,7 @@ static const ColourKeywordRelation colour_keyword_relation_data[] = {
     {"midnight blue", "dark"},
     {"midnight blue", "cool"},
     {"midnight blue", "blue"},
+    {"midnight blue", "sky-toned"},
 
     {"sapphire", "vivid"},
     {"sapphire", "gem-toned"},
@@ -98,6 +97,7 @@ static const ColourKeywordRelation colour_keyword_relation_data[] = {
     {"cyan", "blue"},
 
     {"turquoise", "vivid"},
+    {"turquoise", "gem-toned"},
     {"turquoise", "cool"},
     {"turquoise", "blue"},
 
@@ -115,9 +115,11 @@ static const ColourKeywordRelation colour_keyword_relation_data[] = {
     {"teal", "cool"},
     {"teal", "muted"},
     {"teal", "blue"},
+    {"teal", "green"},
 
-    // red
     {"maroon", "dark"},
+    {"maroon", "earthy"},
+    {"maroon", "autumnal"},
     {"maroon", "muted"},
     {"maroon", "red"},
 
@@ -134,19 +136,20 @@ static const ColourKeywordRelation colour_keyword_relation_data[] = {
     {"ruby", "vivid"},
     {"ruby", "gem-toned"},
     {"ruby", "red"},
+    {"ruby", "romantic"},
 
     {"rose", "vivid"},
     {"rose", "romantic"},
     {"rose", "bold"},
     {"rose", "red"},
 
-    // pink
     {"salmon", "light"},
     {"salmon", "pastel"},
     {"salmon", "soft"},
     {"salmon", "pink"},
 
     {"hot pink", "vivid"},
+    {"hot pink", "neon"},
     {"hot pink", "bold"},
     {"hot pink", "romantic"},
     {"hot pink", "pink"},
@@ -163,9 +166,9 @@ static const ColourKeywordRelation colour_keyword_relation_data[] = {
     {"peach", "fruit-toned"},
     {"peach", "pink"},
 
-    // green
     {"dark green", "dark"},
     {"dark green", "cool"},
+    {"dark green", "earthy"},
     {"dark green", "green"},
 
     {"green", "primary additive"},

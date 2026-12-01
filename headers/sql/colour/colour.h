@@ -3,7 +3,6 @@
 
 #include <sqlite3.h>
 
-// colour struct
 typedef struct
 {
     const char* name;

@@ -12,8 +12,11 @@ typedef enum {
     COLOUR_B_BIND = 4
 } ColourBindParam;
 
-// Database string configuration constant
-static const int STR_AUTO_LENGTH = -1;
+// database config: (read string up until null-terminator)
+static const int NULL_TERMINATED_STRINGS = -1;
+
+// database config: Don't use *pz_tail (it's for multiple statements)
+static const char** ONE_STATEMENT = NULL;
 
 // colour data to insert into sqlite table
 static const Colour colour_data[] = {
@@ -79,7 +82,7 @@ static const Colour colour_data[] = {
 // create empty table
 int colour_init(sqlite3* db)
 {
-    // sqlite create_table query
+    // create sqlite create_table query
     const char* create_table_query =
         "CREATE TABLE IF NOT EXISTS colour ("
         "id INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -88,6 +91,7 @@ int colour_init(sqlite3* db)
         "g INTEGER NOT NULL CHECK(g >= 0 AND g <= 255), "
         "b INTEGER NOT NULL CHECK(b >= 0 AND b <= 255));";
 
+    // run sqlite query
     return sql_exec("colour_init", db, create_table_query);
 }
 
@@ -103,8 +107,9 @@ int colour_insert(sqlite3* db)
     // prepare sqlite statement (store result in int)
     // prepare for repeated use (sqlite3_step)
     // prepare does not return an errmsg
-    int return_code = sqlite3_prepare_v2(db, insert_sql, STR_AUTO_LENGTH, &stmt, NULL);
+    int return_code = sqlite3_prepare_v2(db, insert_sql, NULL_TERMINATED_STRINGS, &stmt, ONE_STATEMENT);
 
+    // handle prepare error
     if (return_code != SQLITE_OK)
     {
         fprintf(stderr, "ERROR: colour_insert prepare fail: %s\n", sqlite3_errmsg(db));
@@ -117,14 +122,16 @@ int colour_insert(sqlite3* db)
     // Loop through colour data and insert each colour
     for (size_t i = 0; i < sizeof(colour_data) / sizeof(colour_data[0]); i++)
     {
-        sqlite3_bind_text(stmt, COLOUR_NAME_BIND, colour_data[i].name, STR_AUTO_LENGTH, SQLITE_STATIC);
+        // assign values to sqlite3 "?" placeholders in statement
+        sqlite3_bind_text(stmt, COLOUR_NAME_BIND, colour_data[i].name, NULL_TERMINATED_STRINGS, SQLITE_STATIC);
         sqlite3_bind_int(stmt, COLOUR_R_BIND, colour_data[i].r);
         sqlite3_bind_int(stmt, COLOUR_G_BIND, colour_data[i].g);
         sqlite3_bind_int(stmt, COLOUR_B_BIND, colour_data[i].b);
 
-        // insert one row of sqlite
+        // insert one row of sqlite statement
         return_code = sqlite3_step(stmt);
 
+        // handle step error
         if (return_code != SQLITE_DONE)
         {
             // rollback
@@ -137,6 +144,7 @@ int colour_insert(sqlite3* db)
         // prepare for another sqlite_step(stmt)
         return_code = sqlite3_reset(stmt);
 
+        // handle reset error
         if (return_code != SQLITE_OK)
         {
             // rollback
@@ -167,6 +175,7 @@ int colour_create(sqlite3* db)
     // init colour table
     int return_code = colour_init(db);
 
+    // handle init error
     if (return_code != SQLITE_OK)
     {
 
@@ -177,6 +186,7 @@ int colour_create(sqlite3* db)
     // insert colour data into colour table
     return_code = colour_insert(db);
 
+    // handle insert error
     if (return_code != SQLITE_OK)
     {
         fprintf(stderr, "ERROR: colour_create fail: %s\n", sqlite3_errmsg(db));
@@ -200,16 +210,20 @@ int colour_get_id(sqlite3* db, const char* name)
     // pointer to store sqlite statement object
     sqlite3_stmt* stmt;
 
-    int return_code = sqlite3_prepare_v2(db, sql_query, -1, &stmt, NULL);
+    // prepare sqlite3 statement
+    int return_code = sqlite3_prepare_v2(db, sql_query, -1, &stmt, ONE_STATEMENT);
 
+    // handle prepare error
     if (return_code != SQLITE_OK)
     {
         fprintf(stderr, "ERROR: colour_get_id prepare fail: %s\n", sqlite3_errmsg(db));
         return return_code;
     }
 
+    // bind text to "?" placeholder
     return_code = sqlite3_bind_text(stmt, 1, name, -1, SQLITE_STATIC);
 
+    // handle bind error
     if (return_code != SQLITE_OK)
     {
         fprintf(stderr,"ERROR: colour_get_id bind fail: %s\n", sqlite3_errmsg(db));
@@ -219,13 +233,8 @@ int colour_get_id(sqlite3* db, const char* name)
 
     return_code = sqlite3_step(stmt);
 
-    if (return_code == SQLITE_ROW)
-    {
-        int id = sqlite3_column_int(stmt, 0);
-        sqlite3_finalize(stmt);
-        return id;
-    }
 
+    // handle not found error
     if (return_code == SQLITE_DONE)
     {
         fprintf(stderr, "ERROR: colour_get_id: colour '%s' not found\n", name);
@@ -233,6 +242,15 @@ int colour_get_id(sqlite3* db, const char* name)
         return return_code;
     }
 
+    // return id if found
+    if (return_code == SQLITE_ROW)
+    {
+        int id = sqlite3_column_int(stmt, 0);
+        sqlite3_finalize(stmt);
+        return id;
+    }
+
+    // handle step error
     fprintf(stderr, "ERROR: colour_get_id step fail: %s\n", sqlite3_errmsg(db));
     sqlite3_finalize(stmt);
     return return_code;

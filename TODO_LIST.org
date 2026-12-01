@@ -26,3 +26,5 @@ I am returning return codes out the wazoo so don't need to log it all to stderr
 * DONE DONE TASKS
 ** DONE made sure top level comments are correct and consistent
 ** DONE make functions return int instead of being void
+* testing
+I need to figure out how to test this
